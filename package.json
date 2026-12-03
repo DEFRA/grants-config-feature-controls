@@ -66,7 +66,8 @@
     "vitest-mongodb": "1.0.3"
   },
   "overrides": {
-    "brace-expansion": "5.0.13"
+    "brace-expansion": "5.0.13",
+    "cross-spawn": "^7.1.0"
   },
   "publishConfig": {
     "access": "public"
