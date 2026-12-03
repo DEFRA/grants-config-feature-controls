@@ -10,3 +10,5 @@ expiryDate: 2027-01-01
 initial_value:
   - name: default
     value: false
+environments:
+  - local
