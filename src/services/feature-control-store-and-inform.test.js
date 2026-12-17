@@ -606,6 +606,72 @@ describe('informBrokerOfFeatureControls', () => {
     )
   })
 
+  test('keeps a per-scope env value as a nested scope-map through the transform', async () => {
+    readdirSync.mockReturnValue(['test.yml'])
+    readFileSync.mockReturnValue('content')
+    load.mockReturnValue({
+      name: 'SCOPED',
+      displayName: 'Scoped Control',
+      type: 'number',
+      description: 'desc',
+      scopes: ['grant.example-grants', 'service.config-browser'],
+      owner: 'owner',
+      expiryDate: '2033-01-01',
+      initial_value: [
+        { name: 'default', value: { default: 2, 'grant.example-grants': 5 } }
+      ]
+    })
+    findFeatureControlByName.mockResolvedValue(null)
+    fetch.mockResolvedValue({ ok: true })
+
+    await informBrokerOfFeatureControls(mockServer)
+
+    expect(upsertFeatureControl).toHaveBeenCalledWith(
+      mockDb,
+      expect.objectContaining({
+        name: 'SCOPED',
+        initialValue: { default: { default: 2, 'grant.example-grants': 5 } }
+      })
+    )
+    expect(fetch).toHaveBeenCalled()
+  })
+
+  test('treats a per-scope control as up to date when the stored map is identical', async () => {
+    readdirSync.mockReturnValue(['test.yml'])
+    readFileSync.mockReturnValue('content')
+    findFeatureControlByName.mockResolvedValue({
+      name: 'SCOPED',
+      displayName: 'Scoped Control',
+      type: 'number',
+      description: 'desc',
+      scopes: ['grant.example-grants', 'service.config-browser'],
+      owner: 'owner',
+      expiryDate: new Date('2033-01-01'),
+      createdBy: 'system',
+      initialValue: { default: { default: 2, 'grant.example-grants': 5 } }
+    })
+    load.mockReturnValue({
+      name: 'SCOPED',
+      displayName: 'Scoped Control',
+      type: 'number',
+      description: 'desc',
+      scopes: ['grant.example-grants', 'service.config-browser'],
+      owner: 'owner',
+      expiryDate: '2033-01-01',
+      initial_value: [
+        { name: 'default', value: { default: 2, 'grant.example-grants': 5 } }
+      ]
+    })
+
+    await informBrokerOfFeatureControls(mockServer)
+
+    expect(upsertFeatureControl).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(mockLogger.info).toHaveBeenCalledWith(
+      expect.stringContaining('up to date')
+    )
+  })
+
   test('should skip empty yml files and log a warning', async () => {
     readdirSync.mockReturnValue(['empty.yml'])
     readFileSync.mockReturnValue('')

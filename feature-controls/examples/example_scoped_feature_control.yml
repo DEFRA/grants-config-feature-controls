@@ -1,0 +1,22 @@
+---
+name: EXAMPLE_SCOPED
+displayName: Example Control (value per scope)
+type: number
+description: >-
+  Example feature control whose value differs per scope. The env value is a
+  scope-map: the mandatory `default` scope is served to any allowed consumer
+  that has no scope-specific entry, while `grant.example-grants` gets its own.
+scopes:
+  - grant.example-grants
+  - service.config-browser
+owner: Grants Framework
+expiryDate: 2033-01-01
+initial_value:
+  - name: default
+    value:
+      default: 2
+      grant.example-grants: 5
+environments:
+  - local
+  - dev
+  - test
