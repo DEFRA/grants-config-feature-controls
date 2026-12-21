@@ -138,6 +138,53 @@ If a hotfix is required, complete the following steps:
 
    The workflow requires a `description` input, which is used as part of the workflow run name.
 
+## Feature control definitions
+
+Each `.yml` file under `feature-controls/` defines one feature control. The service reads them on
+startup, stores them, and informs the config broker of any new or changed definitions.
+
+```yaml
+---
+name: EXAMPLE_NUMBER
+displayName: Example Control (Number)
+type: number # boolean | number | string | date | list-string | list-number
+description: Example 'number' type feature control
+scopes: # allowlist of consumers permitted to read this control
+  - service.config-management
+owner: Grants Framework
+expiryDate: 2033-01-01
+initial_value:
+  - name: default # the environment (default | local | dev | test | perf-test | ext-test | prod)
+    value: 2
+environments: # optional; omit to apply to every environment
+  - local
+  - dev
+  - test
+```
+
+`initial_value` is keyed by **environment** (`default` plus any environment-specific overrides). It
+may be written as the list form above (`[{ name, value }]`, `name` = environment) or as an object
+(`{ default: 2 }`); both normalise to the same object.
+
+### Value per scope
+
+An environment's `value` may be a **scope-map** instead of a single value — an object keyed by
+scope, always containing a mandatory `default`:
+
+```yaml
+initial_value:
+  - name: default
+    value:
+      default: 2 # served to any allowed scope without its own entry
+      grant.example-grants: 5 # this scope gets its own value
+```
+
+The broker resolves the value per read: a consumer reading as `grant.example-grants` sees `5`; any
+other allowed scope (e.g. `service.config-browser`) falls back to `default` (`2`). A scope-map key
+need not appear in `scopes` — missing ones simply fall back to `default`. A plain scalar `value`
+stays a scalar; the broker wraps it as `{ default: <scalar> }` on ingest, so existing definitions
+are unaffected. See `feature-controls/examples/example_scoped_feature_control.yml`.
+
 ## Requirements
 
 ### Node.js
