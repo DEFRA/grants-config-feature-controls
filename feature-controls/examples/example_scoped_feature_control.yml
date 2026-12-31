@@ -16,6 +16,10 @@ initial_value:
     value:
       default: 2
       grant.example-grants: 5
+  - name: test
+    value:
+      default: 3
+      grant.example-grants: 4
 environments:
   - local
   - dev
